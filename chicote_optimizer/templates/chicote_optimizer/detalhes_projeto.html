@@ -1,0 +1,171 @@
+{% extends 'chicote_optimizer/base.html' %}
+
+{% block title %}{{ projeto.nome }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>{{ projeto.nome }}</h2>
+            <div>
+                <a href="{% url 'processar_projeto' projeto.id %}" class="btn btn-primary">Processar com IA</a>
+                <a href="{% url 'listar_projetos' %}" class="btn btn-outline-secondary">Todos os Projetos</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Especificações do Projeto</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Comprimento Total:</strong> {{ projeto.comprimento_total }}m</p>
+                        <p><strong>Ramificações:</strong> {{ projeto.num_ramificacoes }}</p>
+                        <p><strong>Tensão:</strong> {{ projeto.tensao }}V</p>
+                        <p><strong>Número de Vias:</strong> {{ projeto.num_vias }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Temp. Operação:</strong> {{ projeto.temperatura_min }}°C a {{ projeto.temperatura_max }}°C</p>
+                        <p><strong>Nível Vibração:</strong> {{ projeto.nivel_vibracao }}</p>
+                        <p><strong>IP Rating:</strong> {{ projeto.ip_rating }}</p>
+                        <p><strong>Criado em:</strong> {{ projeto.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Prob. de Falha Desejada:</strong> <span class="text-warning">{{ projeto.probabilidade_falha_desejada|floatformat:1 }}%</span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Peso Máximo:</strong> <span class="text-info">{{ projeto.peso_maximo|floatformat:1 }}g</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+    
+    {% if resultados %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Tempo de Processamento (última análise)</h4>
+            </div>
+            <div class="card-body d-flex align-items-center">
+                {% with resultados|first as ultimo %}
+                <div style="width:160px;height:160px;" class="text-center">
+                    <canvas id="projLastTimeChart" width="160" height="160"></canvas>
+                </div>
+                <div class="ms-3">
+                    <h5 class="mb-1">Duração</h5>
+                    <p class="mb-2 text-muted">Tempo da última execução da IA</p>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-secondary me-2">{{ ultimo.processing_time_seconds|default:0|floatformat:0 }}ms</span>
+                        <small class="text-muted">{{ ultimo.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% if resultados %}
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Histórico de Análises</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Custo Total</th>
+                                <th>Peso Total</th>
+                                <th>Nível de Risco</th>
+                                <th>Prob. Falha</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resultado in resultados %}
+                            <tr>
+                                <td>{{ resultado.created_at|date:"d/m/Y H:i" }}</td>
+                                <td class="text-success">R$ {{ resultado.custo_total|floatformat:2 }}</td>
+                                <td class="text-info">{{ resultado.peso_total|floatformat:1 }}g</td>
+                                <td>
+                                    {% if resultado.nivel_risco == 'Baixo' %}
+                                        <span class="badge bg-success">Baixo</span>
+                                    {% elif resultado.nivel_risco == 'Médio' %}
+                                        <span class="badge bg-warning">Médio</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Alto</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ resultado.probabilidade_falha|floatformat:3 }}</td>
+                                <td>
+                                    <a href="{% url 'resultado_projeto' resultado.id %}" class="btn btn-sm btn-outline-primary">Ver Detalhes</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                </div>
+                <a href="{% url 'gerar_pdf_resultados' projeto.id %}" class="btn btn-danger mt-3">Exportar PDF</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if resultados %}
+{% with resultados|first as ultimo %}
+{{ ultimo.processing_time_seconds|default:0|json_script:"proj-last-time-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+    try {
+        var ms = JSON.parse(document.getElementById('proj-last-time-data').textContent) || 0;
+        var maxMs = 30000; // referência para donut em milissegundos
+        var pct = Math.max(0, Math.min(100, (ms / maxMs) * 100));
+        var color = pct < 33 ? '#28a745' : (pct < 66 ? '#ffc107' : '#dc3545');
+        var el = document.getElementById('projLastTimeChart');
+        if (!el) return;
+        var ctx = el.getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Tempo (ref ' + maxMs + ' ms)', 'Restante'],
+                datasets: [{
+                    data: [pct, 100 - pct],
+                    backgroundColor: [color, '#e9ecef'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                }
+            }
+        });
+    } catch(e) { /* silencioso */ }
+})();
+</script>
+{% endwith %}
+{% endif %}
+{% endblock %}

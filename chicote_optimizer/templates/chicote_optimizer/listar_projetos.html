@@ -1,0 +1,192 @@
+{% extends 'chicote_optimizer/base.html' %}
+
+{% block title %}Todos os Projetos - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Projetos</h2>
+            <div class="btn-group">
+                <a href="{% url 'novo_projeto' %}" class="btn btn-primary">Novo Projeto</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Análise de Risco Geral -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h4>Análise de Risco Geral</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div style="width:180px;height:180px;">
+                        <canvas id="avgRiskChart" width="180" height="180"></canvas>
+                    </div>
+                    <div class="ms-4">
+                        <h5 class="mb-1">Média de Risco</h5>
+                        <p class="mb-2 text-muted">Probabilidade de falha média entre todos os resultados</p>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-secondary me-2">{{ media_risco_percentual|floatformat:1 }}%</span>
+                            <small class="text-muted">Baseados em resultados processados</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <!-- Tempo médio de processamento -->
+        <div class="card h-100">
+            <div class="card-header">
+                <h4>Tempo Médio de Processamento</h4>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div style="width:180px;height:180px;">
+                        <canvas id="avgTimeChart" width="180" height="180"></canvas>
+                    </div>
+                    <div class="ms-4">
+                        <h5 class="mb-1">Média de Tempo</h5>
+                        <p class="mb-2 text-muted">Tempo médio (ms) para IA processar projetos</p>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-secondary me-2">{{ media_tempo_ms|floatformat:0 }}ms</span>
+                            <small class="text-muted">Baseado em resultados processados</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if projetos %}
+        {% for projeto in projetos %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ projeto.nome }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Comprimento:</small><br>
+                            <strong>{{ projeto.comprimento_total }}m</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Tensão:</small><br>
+                            <strong>{{ projeto.tensao }}V</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-2">
+                        <div class="col-6">
+                            <small class="text-muted">Prob. Falha Desejada:</small><br>
+                            <strong class="text-warning">{{ projeto.probabilidade_falha_desejada|floatformat:1 }}%</strong>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Peso Máx:</small><br>
+                            <strong class="text-info">{{ projeto.peso_maximo|floatformat:1 }}g</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <small class="text-muted">Criado em: {{ projeto.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-6">
+                            <a href="{% url 'detalhes_projeto' projeto.id %}" class="btn btn-outline-primary btn-sm w-100">Detalhes</a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'processar_projeto' projeto.id %}" class="btn btn-primary btn-sm w-100">Processar IA</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <h4>Nenhum projeto encontrado</h4>
+                <p class="text-muted">Crie um novo projeto para iniciar.</p>
+                <a href="{% url 'novo_projeto' %}" class="btn btn-primary">Criar projeto</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{{ media_risco_percentual|default:0|json_script:"avg-risk-data" }}
+{{ media_tempo_ms|default:0|json_script:"avg-time-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function(){
+    try {
+        var avg = JSON.parse(document.getElementById('avg-risk-data').textContent) || 0;
+        var color = avg < 30 ? '#28a745' : (avg < 60 ? '#ffc107' : '#dc3545');
+        var el = document.getElementById('avgRiskChart');
+        if (!el) return;
+        var ctx = el.getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Média de risco', 'Restante'],
+                datasets: [{
+                    data: [avg, Math.max(0, 100 - avg)],
+                    backgroundColor: [color, '#e9ecef'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                }
+            }
+        });
+    } catch(e) { /* silencioso */ }
+})();
+
+(function(){
+    try {
+        var avgTimeMs = JSON.parse(document.getElementById('avg-time-data').textContent) || 0;
+        var maxTimeMs = 30000; // milissegundos de referência para o donut
+        var pct = Math.max(0, Math.min(100, (avgTimeMs / maxTimeMs) * 100));
+        var color = pct < 33 ? '#28a745' : (pct < 66 ? '#ffc107' : '#dc3545');
+        var el = document.getElementById('avgTimeChart');
+        if (!el) return;
+        var ctx = el.getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Média de tempo (ref ' + maxTimeMs + ' ms)', 'Restante'],
+                datasets: [{
+                    data: [pct, 100 - pct],
+                    backgroundColor: [color, '#e9ecef'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: true }
+                }
+            }
+        });
+    } catch(e) { /* silencioso */ }
+})();
+</script>
+{% endblock %}

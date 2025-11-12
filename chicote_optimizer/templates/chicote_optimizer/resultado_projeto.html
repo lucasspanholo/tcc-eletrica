@@ -1,0 +1,243 @@
+{% extends 'chicote_optimizer/base.html' %}
+
+{% block title %}Resultado - {{ resultado.projeto.nome }} - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Resultado da Análise de IA</h2>
+            <a href="{% url 'detalhes_projeto' resultado.projeto.id %}" class="btn btn-outline-primary">Voltar ao Projeto</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- BOM Otimizada -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Lista de Materiais (BOM) Otimizada</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6 class="text-primary">Cabo Selecionado</h6>
+                        <p><strong>Part Number:</strong> {{ bom_otimizada.cabo.part_number }}</p>
+                        <p><strong>Bitola:</strong> {{ bom_otimizada.cabo.bitola }} mm²</p>
+                        <p><strong>Ampacidade:</strong> {{ bom_otimizada.cabo.ampacidade }} A</p>
+                        <p><strong>Isolamento:</strong> {{ bom_otimizada.cabo.isolamento }}</p>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <h6 class="text-primary">Conector Selecionado</h6>
+                        <p><strong>Part Number:</strong> {{ bom_otimizada.conector.part_number }}</p>
+                        <p><strong>Vias:</strong> {{ bom_otimizada.conector.vias }}</p>
+                        <p><strong>Corrente/Pino:</strong> {{ bom_otimizada.conector.corrente_pino }} A</p>
+                        <p><strong>IP Rating:</strong> {{ bom_otimizada.conector.ip_rating }}</p>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <h6 class="text-primary">Terminal Selecionado</h6>
+                        <p><strong>Part Number:</strong> {{ bom_otimizada.terminal.part_number }}</p>
+                        <p><strong>Bitola Cabo:</strong> {{ bom_otimizada.terminal.bitola_cabo }} mm²</p>
+                        <p><strong>Corrente Máx:</strong> {{ bom_otimizada.terminal.corrente_max }} A</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Análise de Custo e Peso -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Análise de Custo e Peso</h4>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="metrics-card p-3">
+                            <h3 class="text-success">R$ {{ resultado.custo_total|floatformat:2 }}</h3>
+                            <p class="mb-1">Custo Total</p>
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Calculado: R$ {{ bom_otimizada.custo_total|default:0|floatformat:2 }}</small>
+                                <small class="text-muted">Esperado: R$ {{ bom_otimizada.custo_total_base_new|default:0|floatformat:2 }}</small>
+                                <small class="text-muted">Por via: R$ {{ bom_otimizada.custo_por_via|default:0|floatformat:2 }}</small>
+                                <small class="text-muted">Falha desejada: {{ resultado.projeto.probabilidade_falha_desejada|floatformat:1 }}%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metrics-card p-3">
+                            <h3 class="text-info">{{ resultado.peso_total|floatformat:1 }}g</h3>
+                            <p class="mb-1">Peso Total</p>
+                            <div class="d-flex flex-column">
+                                <small class="text-muted">Calculado: {{ bom_otimizada.peso_total_g|default:0|floatformat:1 }}g</small>
+                                <small class="text-muted">Esperado: {{ bom_otimizada.peso_total_g_base_new|default:0|floatformat:1 }}g</small>
+                                <small class="text-muted">Limite: {{ resultado.projeto.peso_maximo|floatformat:1 }}g</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metrics-card p-3">
+                            <h3 class="text-warning">{{ resultado.probabilidade_falha|floatformat:3 }}</h3>
+                            <p class="mb-0">Prob. Falha</p>
+                            <small class="text-muted">0-1 scale</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Análise de Risco -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Análise de Risco</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    {% if resultado.nivel_risco == 'Baixo' %}
+                        <span class="status-badge status-baixo">Risco Baixo</span>
+                    {% elif resultado.nivel_risco == 'Médio' %}
+                        <span class="status-badge status-medio">Risco Médio</span>
+                    {% else %}
+                        <span class="status-badge status-alto">Risco Alto</span>
+                    {% endif %}
+                </div>
+                
+                <div class="progress mb-3">
+                    <div id="failProbProgress" class="progress-bar 
+                        {% if resultado.probabilidade_falha < 0.3 %}bg-success
+                        {% elif resultado.probabilidade_falha < 0.6 %}bg-warning
+                        {% else %}bg-danger{% endif %}"
+                        role="progressbar"
+                        aria-valuenow="{{ probabilidade_falha_percentual }}"
+                        aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                
+                <p class="mb-0">
+                    <strong>{{ probabilidade_falha_percentual }}%</strong> 
+                    de probabilidade de falha
+                </p>
+            </div>
+        </div>
+        
+        <!-- Tempo de Processamento -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Tempo de Processamento</h4>
+            </div>
+            <div class="card-body d-flex align-items-center">
+                <div style="width:160px;height:160px;" class="text-center">
+                    <canvas id="procTimeChart" width="160" height="160"></canvas>
+                </div>
+                <div class="ms-3">
+                    <h5 class="mb-1">Duração</h5>
+                    <p class="mb-2 text-muted">Tempo que a IA levou para processar</p>
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-secondary me-2">{{ resultado.processing_time_seconds|default:0|floatformat:0 }}ms</span>
+                        <small class="text-muted">Última análise</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recomendações -->
+        <div class="card">
+            <div class="card-header">
+                <h4>Recomendações da IA</h4>
+            </div>
+            <div class="card-body">
+                {% for recomendacao in recomendacoes %}
+                    <div class="alert 
+                        {% if 'CRÍTICO' in recomendacao %}alert-danger
+                        {% elif 'Considerar' in recomendacao %}alert-warning
+                        {% else %}alert-info{% endif %} 
+                        py-2" role="alert">
+                        {{ recomendacao }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4>Informações do Projeto</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <p><strong>Nome:</strong> {{ resultado.projeto.nome }}</p>
+                        <p><strong>Comprimento:</strong> {{ resultado.projeto.comprimento_total }}m</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Tensão:</strong> {{ resultado.projeto.tensao }}V</p>
+                        <p><strong>Vias:</strong> {{ resultado.projeto.num_vias }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Temperatura:</strong> {{ resultado.projeto.temperatura_min }}°C a {{ resultado.projeto.temperatura_max }}°C</p>
+                        <p><strong>Vibração:</strong> {{ resultado.projeto.nivel_vibracao }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>IP Rating:</strong> {{ resultado.projeto.ip_rating }}</p>
+                        <p><strong>Processado:</strong> {{ resultado.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ probabilidade_falha_percentual|json_script:"failpct-data" }}
+{{ resultado.processing_time_seconds|default:0|json_script:"proc-time-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function(){
+        try {
+            var pct = JSON.parse(document.getElementById('failpct-data').textContent);
+            var el = document.getElementById('failProbProgress');
+            if (el && typeof pct === 'number') {
+                el.style.width = pct + '%';
+            }
+        } catch(e) { /* silencioso */ }
+    })();
+
+    (function(){
+        try {
+            var ms = JSON.parse(document.getElementById('proc-time-data').textContent) || 0;
+            var maxMs = 30000; // referência para donut em milissegundos
+            var pct = Math.max(0, Math.min(100, (ms / maxMs) * 100));
+            var color = pct < 33 ? '#28a745' : (pct < 66 ? '#ffc107' : '#dc3545');
+            var el = document.getElementById('procTimeChart');
+            if (!el) return;
+            var ctx = el.getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tempo (ref ' + maxMs + ' ms)', 'Restante'],
+                    datasets: [{
+                        data: [pct, 100 - pct],
+                        backgroundColor: [color, '#e9ecef'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+        } catch(e) { /* silencioso */ }
+    })();
+</script>
+{% endblock %}

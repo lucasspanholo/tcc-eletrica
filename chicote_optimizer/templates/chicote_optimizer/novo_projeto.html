@@ -1,0 +1,471 @@
+{% extends 'chicote_optimizer/base.html' %}
+
+{% block title %}Novo Projeto - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3>Novo Projeto de Chicote</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" id="projeto-form">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Informações Gerais</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Família do Chicote</label>
+                                <select class="form-select" name="nome" required>
+                                    <option value="">Selecione</option>
+                                    <option value="Chicote Porta-Malas" selected>Chicote Porta-Malas</option>
+                                </select>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Comprimento Total (m)</label>
+                                        <input type="text" class="form-control bg-light" value="2.5" readonly>
+                                        <input type="hidden" name="comprimento_total" value="2.5">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Número de Ramificações</label>
+                                        <input type="text" class="form-control bg-light" value="5" readonly>
+                                        <input type="hidden" name="num_ramificacoes" value="5">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Requisitos Elétricos</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Tensão</label>
+                                <input type="text" class="form-control bg-light" value="12V" readonly>
+                                <input type="hidden" name="tensao" value="12">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Requisitos Ambientais</h5>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Temperatura Mínima (°C)</label>
+                                        <input type="text" class="form-control bg-light" value="-40" readonly>
+                                        <input type="hidden" name="temperatura_min" value="-40">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Temperatura Máxima (°C)</label>
+                                        <input type="text" class="form-control bg-light" value="125" readonly>
+                                        <input type="hidden" name="temperatura_max" value="125">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nível de Vibração</label>
+                                        <input type="text" class="form-control bg-light" value="Médio" readonly>
+                                        <input type="hidden" name="nivel_vibracao" value="medio">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        {{ form.ip_rating.label_tag }}
+                                        {{ form.ip_rating }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5 class="mb-3">Restrições Econômicas</h5>
+                            
+                            <div class="mb-3">
+                                {{ form.probabilidade_falha_desejada.label_tag }}
+                                <div class="input-group">
+                                    {{ form.probabilidade_falha_desejada }}
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.peso_maximo.label_tag }}
+                                <div class="input-group">
+                                    {{ form.peso_maximo }}
+                                    <span class="input-group-text">g</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="mb-3">Componentes do Chicote</h5>
+                    
+                    <!-- Conectores Section -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Conectores</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="conectores-list">
+                                <div class="conector-item border rounded p-3 mb-3">
+                                    <div class="row align-items-end">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Conector (PN — IP — Vias)</label>
+                                            <select class="form-select conector-select" name="conector_part_number[]" required>
+                                                <option value="">Selecione</option>
+                                                {% for conn in connector_rows %}
+                                                <option value="{{ conn.part_number }}">{{ conn.part_number }} — {{ conn.ip_rating }} — {{ conn.num_vias }} vias</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Nº de Vias</label>
+                                            <input type="number" class="form-control" name="conector_vias[]" min="1" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Classificação IP</label>
+                                            <select class="form-select" name="conector_ip[]" required>
+                                                <option value="">Selecione</option>
+                                                {% for ip in connector_ip_options %}
+                                                <option value="{{ ip }}">{{ ip }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Part Number</label>
+                                            <input type="text" class="form-control bg-light" name="conector_partnumber[]" readonly placeholder="Auto-gerado">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Custo (R$)</label>
+                                            <input type="text" class="form-control bg-light" name="conector_custo[]" readonly placeholder="Auto-calculado">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Peso (g)</label>
+                                            <input type="text" class="form-control bg-light" name="conector_peso[]" readonly placeholder="Auto-calculado">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-outline-danger btn-sm remove-item">Remover</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="add-conector">Adicionar Conector</button>
+                        </div>
+                    </div>
+
+                    <!-- Acessórios Section -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Acessórios</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="acessorios-list">
+                                <div class="acessorio-item border rounded p-3 mb-3">
+                                    <div class="row align-items-end">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Acessório (Tipo — PN)</label>
+                                            <select class="form-select acessorio-select" name="acessorio_part_number[]" required>
+                                                <option value="">Selecione</option>
+                                                {% for acc in accessory_rows %}
+                                                <option value="{{ acc.part_number }}" data-tipo="{{ acc.tipo_acessorio }}">{{ acc.tipo_acessorio }} — {{ acc.part_number }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Corrente Máx (A)</label>
+                                            <input type="number" class="form-control" name="acessorio_corrente[]" step="0.1" min="0" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Part Number</label>
+                                            <input type="text" class="form-control bg-light" name="acessorio_partnumber[]" readonly placeholder="Auto-gerado">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Material</label>
+                                            <input type="text" class="form-control bg-light" name="acessorio_material[]" readonly placeholder="Auto-definido">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label text-muted">Custo (R$)</label>
+                                            <input type="text" class="form-control bg-light" name="acessorio_custo[]" readonly placeholder="Auto">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label text-muted">Peso (g)</label>
+                                            <input type="text" class="form-control bg-light" name="acessorio_peso[]" readonly placeholder="Auto">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-outline-danger btn-sm remove-item">Remover</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="add-acessorio">Adicionar Acessório</button>
+                        </div>
+                    </div>
+
+                    <!-- Cabos Section -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Cabos</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="cabos-list">
+                                <div class="cabo-item border rounded p-3 mb-3">
+                                    <div class="row align-items-end">
+                                        <div class="col-md-2">
+                                            <label class="form-label">Flexibilidade</label>
+                                            <select class="form-select" name="cabo_flexibilidade[]" required>
+                                                <option value="">Selecione</option>
+                                                {% for flex in cable_flex_options %}
+                                                <option value="{{ flex }}">{{ flex }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Bitola (mm²)</label>
+                                            <select class="form-select" name="cabo_bitola_input[]" required>
+                                                <option value="">Selecione</option>
+                                                {% for b in cable_bitola_options %}
+                                                <option value="{{ b }}">{{ b }} mm²</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">Comprimento (m)</label>
+                                            <input type="number" class="form-control" name="cabo_comprimento[]" step="0.1" min="0.1" required>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label text-muted">Bitola Final</label>
+                                            <input type="text" class="form-control bg-light" name="cabo_bitola_final[]" readonly placeholder="Auto-calculada">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label text-muted">Peso (g)</label>
+                                            <input type="text" class="form-control bg-light" name="cabo_peso[]" readonly placeholder="Auto">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label text-muted">Custo (R$)</label>
+                                            <input type="text" class="form-control bg-light" name="cabo_custo[]" readonly placeholder="Auto">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-outline-danger btn-sm remove-item">
+                                                <i class="fas fa-trash"></i> Remover
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="add-cabo">
+                                <i class="fas fa-plus"></i> Adicionar Cabo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Criar Projeto e Processar com IA
+                        </button>
+                        <a href="{% url 'index' %}" class="btn btn-secondary btn-lg ms-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dados de acessórios, conectores e cabos serializados para uso no JS
+</script>
+{{ accessory_rows|json_script:"accessories-data" }}
+{{ connector_rows|json_script:"connectors-data" }}
+{{ cable_rows|json_script:"cables-data" }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ACCESSORIOS = JSON.parse(document.getElementById('accessories-data').textContent || '[]');
+    const accIndexByPN = new Map((ACCESSORIOS || []).map(a => [String(a.part_number), a]));
+    const CONECTORES = JSON.parse(document.getElementById('connectors-data').textContent || '[]');
+    const connIndexByPN = new Map((CONECTORES || []).map(c => [String(c.part_number), c]));
+    const CABOS = JSON.parse(document.getElementById('cables-data').textContent || '[]');
+    // Função para remover itens
+    function setupRemoveButtons() {
+        document.querySelectorAll('.remove-item').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.border').remove();
+            });
+        });
+    }
+
+    // Função para adicionar conectores
+    document.getElementById('add-conector').addEventListener('click', function() {
+        const conectoresList = document.getElementById('conectores-list');
+        const newItem = document.querySelector('.conector-item').cloneNode(true);
+        
+        // Limpar valores dos inputs
+        newItem.querySelectorAll('input, select').forEach(input => {
+            if (!input.readOnly) {
+                input.value = '';
+            }
+        });
+        
+        conectoresList.appendChild(newItem);
+        setupRemoveButtons();
+    });
+
+    // Função para adicionar acessórios
+    document.getElementById('add-acessorio').addEventListener('click', function() {
+        const acessoriosList = document.getElementById('acessorios-list');
+        const newItem = document.querySelector('.acessorio-item').cloneNode(true);
+        
+        // Limpar valores dos inputs
+        newItem.querySelectorAll('input, select').forEach(input => {
+            if (!input.readOnly) {
+                input.value = '';
+            }
+        });
+        
+        acessoriosList.appendChild(newItem);
+        setupRemoveButtons();
+    });
+
+    // Função para adicionar cabos
+    document.getElementById('add-cabo').addEventListener('click', function() {
+        const cabosList = document.getElementById('cabos-list');
+        const newItem = document.querySelector('.cabo-item').cloneNode(true);
+        
+        // Limpar valores dos inputs
+        newItem.querySelectorAll('input, select').forEach(input => {
+            if (!input.readOnly) {
+                input.value = '';
+            }
+        });
+        
+        cabosList.appendChild(newItem);
+        setupRemoveButtons();
+    });
+
+    // Configurar botões de remoção iniciais
+    setupRemoveButtons();
+
+    // Preenchimento dos campos com base nas seleções
+    document.addEventListener('change', function(e) {
+        if (e.target.name && e.target.name === 'conector_part_number[]') {
+            const item = e.target.closest('.conector-item');
+            if (item) {
+                const pn = String(e.target.value || '');
+                const registro = connIndexByPN.get(pn);
+                const vias = item.querySelector('input[name="conector_vias[]"]');
+                const ipSel = item.querySelector('select[name="conector_ip[]"]');
+                const partnumber = item.querySelector('input[name="conector_partnumber[]"]');
+                const custo = item.querySelector('input[name="conector_custo[]"]');
+                const peso = item.querySelector('input[name="conector_peso[]"]');
+
+                if (registro) {
+                    if (vias) vias.value = registro.num_vias || '';
+                    if (ipSel) ipSel.value = registro.ip_rating || '';
+                    if (partnumber) partnumber.value = registro.part_number || '';
+                    if (custo) custo.value = (Number(registro.custo_unitario_R_) || 0).toFixed(2);
+                    if (peso) peso.value = ((Number(registro.peso_unitario_kg) || 0) * 1000).toFixed(1);
+                } else {
+                    if (vias) vias.value = '';
+                    if (ipSel) ipSel.value = '';
+                    if (partnumber) partnumber.value = '';
+                    if (custo) custo.value = '';
+                    if (peso) peso.value = '';
+                }
+            }
+        }
+        
+        if (e.target.name && e.target.name === 'acessorio_part_number[]') {
+            const item = e.target.closest('.acessorio-item');
+            if (item) {
+                const pn = String(e.target.value || '');
+                const registro = accIndexByPN.get(pn);
+                const partnumber = item.querySelector('input[name="acessorio_partnumber[]"]');
+                const material = item.querySelector('input[name="acessorio_material[]"]');
+                const custo = item.querySelector('input[name="acessorio_custo[]"]');
+                const peso = item.querySelector('input[name="acessorio_peso[]"]');
+
+                if (registro) {
+                    if (partnumber) partnumber.value = registro.part_number || '';
+                    if (material) material.value = registro.material || '';
+                    if (custo) custo.value = (Number(registro.custo_unitario_R_) || 0).toFixed(2);
+                    if (peso) peso.value = ((Number(registro.peso_unitario_kg) || 0) * 1000).toFixed(1); // kg -> g
+                } else {
+                    if (partnumber) partnumber.value = '';
+                    if (material) material.value = '';
+                    if (custo) custo.value = '';
+                    if (peso) peso.value = '';
+                }
+            }
+        }
+        
+        const isCableField = (name) => name === 'cabo_flexibilidade[]' || name === 'cabo_bitola_input[]' || name === 'cabo_comprimento[]';
+        if (e.target.name && isCableField(e.target.name)) {
+            const item = e.target.closest('.cabo-item');
+            if (item) {
+                const bitolaSel = item.querySelector('select[name="cabo_bitola_input[]"]');
+                const flexSel = item.querySelector('select[name="cabo_flexibilidade[]"]');
+                const comprimentoInput = item.querySelector('input[name="cabo_comprimento[]"]');
+                const bitola = Number(bitolaSel && bitolaSel.value ? bitolaSel.value : NaN);
+                const flex = String(flexSel && flexSel.value ? flexSel.value : '');
+                const comp = Number(comprimentoInput && comprimentoInput.value ? comprimentoInput.value : 0);
+
+                const registro = CABOS.find(r => Number(r.bitola_mm2) === bitola && String(r.flexibilidade) === flex);
+                const bitolaFinal = item.querySelector('input[name="cabo_bitola_final[]"]');
+                const custo = item.querySelector('input[name="cabo_custo[]"]');
+                const peso = item.querySelector('input[name="cabo_peso[]"]');
+
+                if (registro) {
+                    if (bitolaFinal) bitolaFinal.value = String(registro.bitola_mm2);
+                    const custoTotal = (Number(registro.custo_por_metro_R_) || 0) * (comp || 0);
+                    const pesoTotalG = ((Number(registro.peso_por_metro_kg) || 0) * (comp || 0)) * 1000;
+                    if (custo) custo.value = custoTotal.toFixed(2);
+                    if (peso) peso.value = pesoTotalG.toFixed(1);
+                } else {
+                    if (bitolaFinal) bitolaFinal.value = '';
+                    if (custo) custo.value = '';
+                    if (peso) peso.value = '';
+                }
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.conector-item, .acessorio-item, .cabo-item {
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+}
+
+.conector-item:hover, .acessorio-item:hover, .cabo-item:hover {
+    background-color: #e9ecef;
+}
+
+.bg-light input {
+    background-color: #f8f9fa !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+</style>
+{% endblock %}

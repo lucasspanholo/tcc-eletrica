@@ -1,0 +1,51 @@
+tipo_acessorio;part_number;material;resistencia_temp_C;resistencia_UV;custo_unitario_R_;peso_unitario_kg
+Fixacao;FIX_001;Nylon;120;Sim;1,5;0,005
+Revestimento;REV_001;PVC;100;Sim;3,2;0,01
+Fita Isolante de Tecido;FITA_001;a�o Inoxidavel;153;Sim;1,45;0,142
+Bracadeira para chicote;BRA_002;Borracha EPDM;165;Nao;7,7;0,037
+Suporte de Fixacao;SUP_003;Borracha EPDM;91;Sim;10,27;0,076
+Fita Isolante de Tecido;FITA_004;a�o Inoxidavel;90;Nao;4,22;0,003
+Bracadeira para chicote;BRA_005;Aluminio;134;Sim;1,03;0,192
+Suporte de Fixacao;SUP_006;Polipropileno;125;Nao;2,16;0,056
+Bracadeira para chicote;BRA_007;Aluminio;104;Sim;12,29;0,131
+Suporte de Fixacao;SUP_008;Polipropileno;123;Sim;8,48;0,028
+Terminal de Bateria;TERM_009;Polipropileno;93;Sim;8,65;0,057
+Bracadeira para chicote;BRA_010;Borracha EPDM;151;Sim;14,44;0,099
+Terminal de Bateria;TERM_011;Polipropileno;83;Sim;7,58;0,147
+Protecao Termica;PROT_012;Borracha EPDM;82;Nao;4,2;0,149
+Suporte de Fixacao;SUP_013;Borracha EPDM;110;Nao;2,49;0,094
+Bracadeira para chicote;BRA_014;Aluminio;167;Nao;7,93;0,015
+Conector de Sensor;CONN_015;Aluminio;137;Nao;2,59;0,161
+Terminal de Bateria;TERM_016;Aluminio;99;Nao;11,3;0,184
+Bracadeira para chicote;BRA_017;Aluminio;129;Nao;14,91;0,007
+Terminal de Bateria;TERM_018;Borracha EPDM;178;Sim;2,77;0,194
+Suporte de Fixacao;SUP_019;Aluminio;121;Nao;6,98;0,006
+Fita Isolante de Tecido;FITA_020;a�o Inoxidavel;128;Sim;3,01;0,193
+Suporte de Fixacao;SUP_021;a�o Inoxidavel;157;Sim;14,84;0,023
+Fita Isolante de Tecido;FITA_022;Aluminio;103;Sim;13,59;0,109
+Conector de Sensor;CONN_023;a�o Inoxidavel;155;Nao;5,86;0,026
+Suporte de Fixacao;SUP_024;Nylon 6.6;138;Nao;5,25;0,156
+Conector de Sensor;CONN_025;Borracha EPDM;81;Sim;5,19;0,167
+Protecao Termica;PROT_026;Nylon 6.6;98;Sim;14,04;0,176
+Protecao Termica;PROT_027;Nylon 6.6;109;Sim;11,67;0,169
+Bracadeira para chicote;BRA_028;Polipropileno;83;Nao;2,52;0,129
+Conector de Sensor;CONN_029;Polipropileno;156;Nao;6,03;0,114
+Protecao Termica;PROT_030;Nylon 6.6;117;Nao;9,83;0,168
+Conector de Sensor;CONN_031;a�o Inoxidavel;176;Sim;10,22;0,096
+Conector de Sensor;CONN_032;Borracha EPDM;173;Sim;10,59;0,026
+Fita Isolante de Tecido;FITA_033;Borracha EPDM;88;Sim;1,64;0,017
+Protecao Termica;PROT_034;Nylon 6.6;146;Sim;6,65;0,071
+Protecao Termica;PROT_035;Nylon 6.6;130;Nao;8,13;0,14
+Terminal de Bateria;TERM_036;Polipropileno;95;Sim;12,66;0,074
+Conector de Sensor;CONN_037;a�o Inoxidavel;140;Sim;3,59;0,162
+Bracadeira para chicote;BRA_038;a�o Inoxidavel;147;Nao;13,65;0,148
+Terminal de Bateria;TERM_039;Polipropileno;155;Nao;6,59;0,002
+Suporte de Fixacao;SUP_040;Polipropileno;156;Sim;2,99;0,084
+Bracadeira para chicote;BRA_041;Borracha EPDM;145;Sim;1,56;0,177
+Protecao Termica;PROT_042;Borracha EPDM;91;Nao;0,97;0,132
+Fita Isolante de Tecido;FITA_043;a�o Inoxidavel;96;Sim;5,24;0,121
+Bracadeira para chicote;BRA_044;Aluminio;151;Sim;13,53;0,156
+Conector de Sensor;CONN_045;Polipropileno;147;Sim;13,13;0,064
+Protecao Termica;PROT_046;Borracha EPDM;90;Sim;2,04;0,009
+Fita Isolante de Tecido;FITA_047;Polipropileno;158;Nao;8,3;0,105
+Protecao Termica;PROT_048;Nylon 6.6;151;Nao;9,19;0,086
